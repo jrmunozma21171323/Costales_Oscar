@@ -5,6 +5,16 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>COSTALES Oscar</title>
 <meta name="description" content="Costales de segunda a $350 c/u. Resistentes, económicos y muy útiles. Pedidos por WhatsApp 312 890 1840.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_CO">
+<meta property="og:title" content="COSTALES Oscar">
+<meta property="og:description" content="Costales de segunda a $350 c/u. Haz tu pedido aquí.">
+<meta property="og:url" content="https://jrmunozma21171323.github.io/Costales_Oscar/">
+<meta property="og:image" content="https://jrmunozma21171323.github.io/Costales_Oscar/portada.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#12305c">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -32,7 +42,7 @@ a{color:inherit}
 button,input{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--azul2);outline-offset:2px}
 .mesa{max-width:1010px;margin:0 auto;padding:calc(79px + env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right)) 84px max(12px,env(safe-area-inset-left));display:grid;gap:26px;justify-content:center;grid-template-columns:minmax(0,480px)}
-.hoja{display:flex;flex-direction:column;background:rgba(251,250,246,.9);border-radius:6px;overflow:hidden;box-shadow:0 12px 34px rgba(18,32,52,.28)}
+.hoja{scroll-margin-top:90px;display:flex;flex-direction:column;background:rgba(251,250,246,.9);border-radius:6px;overflow:hidden;box-shadow:0 12px 34px rgba(18,32,52,.28)}
 .franja{height:10px;flex:none;background:repeating-linear-gradient(90deg,transparent 0 4px,rgba(255,255,255,.35) 4px 5px),linear-gradient(90deg,var(--azul2) 0 34%,#fff 34% 37%,var(--rojo) 37% 63%,#fff 63% 66%,var(--verde) 66%)}
 .cuerpo{padding:18px 16px 20px;display:grid;gap:14px}
 h2{font:800 clamp(25px,7vw,30px)/1.05 var(--titulo);text-transform:uppercase;letter-spacing:.01em;color:var(--azul);text-wrap:balance}
@@ -80,6 +90,10 @@ form{display:grid;gap:14px}
 .campo input:focus{outline:0;border-color:var(--azul2);box-shadow:0 0 0 3px rgba(31,95,174,.22)}
 .campo input[aria-invalid=true]{border-color:var(--error)}
 .msg{color:var(--error);font-size:15px;font-weight:600}
+.way{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.way .btn{min-height:50px;font-size:19px;padding:8px}
+.btn.gps{background:var(--azul);color:#fff} .btn.gps:hover{background:var(--azul2)} .btn.gps[disabled]{opacity:.65;cursor:wait}
+.bien{color:var(--wa);font-size:15px;font-weight:600}
 .cant{display:grid;grid-template-columns:56px 1fr 56px;gap:8px}
 .cant button{border:0;border-radius:4px;background:var(--azul);color:#fff;font:700 30px/1 var(--titulo);cursor:pointer;touch-action:manipulation}
 .cant button:hover{background:var(--azul2)}
@@ -148,6 +162,11 @@ form{display:grid;gap:14px}
     <form id="f" novalidate>
       <div class="campo"><label for="nombre">Nombre</label><input id="nombre" name="name" autocomplete="name" maxlength="80" placeholder="Tu nombre completo" aria-describedby="e-nombre"><span class="msg" id="e-nombre" hidden></span></div>
       <div class="campo"><label for="direccion">Dirección de entrega</label><input id="direccion" name="address" autocomplete="street-address" maxlength="160" placeholder="Calle, número, barrio y ciudad" aria-describedby="e-direccion"><span class="msg" id="e-direccion" hidden></span></div>
+      <div class="campo"><label for="waze">Ubicación para Waze</label>
+        <div class="way"><button class="btn gps" type="button" id="gps">Usar mi ubicación</button><a class="btn li" href="https://www.waze.com/ul" target="_blank" rel="noopener">Abrir Waze</a></div>
+        <input id="waze" type="text" inputmode="url" autocomplete="off" maxlength="600" placeholder="O pega aquí el enlace de Waze" aria-describedby="n-waze e-waze ok-waze">
+        <span class="nota" id="n-waze">Si estás en el lugar de entrega, toca “Usar mi ubicación”. Si no, comparte el lugar desde Waze, copia el enlace y pégalo aquí.</span>
+        <span class="bien" id="ok-waze" role="status" hidden></span><span class="msg" id="e-waze" role="alert" hidden></span></div>
       <div class="campo"><label for="telefono">Teléfono</label><input id="telefono" name="tel" type="tel" inputmode="tel" autocomplete="tel-national" maxlength="20" placeholder="Número de 10 dígitos" aria-describedby="e-telefono"><span class="msg" id="e-telefono" hidden></span></div>
       <div class="campo"><label for="cantidad">Número de costales</label>
         <div class="cant"><button type="button" data-d="-1" aria-label="Quitar un costal">−</button><input id="cantidad" type="number" inputmode="numeric" min="1" max="99999" step="1" value="1" aria-describedby="e-cantidad"><button type="button" data-d="1" aria-label="Agregar un costal">+</button></div>
@@ -185,6 +204,29 @@ function poner(q){$('cantidad').value=Math.min(99999,Math.max(1,q));err('cantida
 document.querySelectorAll('[data-d]').forEach(function(b){b.onclick=function(){poner(cant()+ +b.dataset.d)}});
 document.querySelectorAll('[data-q]').forEach(function(b){b.onclick=function(){poner(+b.dataset.q)}});
 ['nombre','direccion','telefono','cantidad'].forEach(function(i){$(i).addEventListener('input',function(){err(i,'');$('ok').hidden=true;if(i==='cantidad')pinta()})});
+function enlace(){
+  var m=$('waze').value.match(/https?:\/\/[^\s<>"]+|(?:www\.|ul\.)?waze\.com\/[^\s<>"]+/i); if(!m)return '';
+  try{
+    var u=new URL(/^http/i.test(m[0])?m[0]:'https://'+m[0]), h=u.hostname.toLowerCase();
+    var okh=/(^|\.)waze\.com$/.test(h)||h==='maps.app.goo.gl'||h==='maps.google.com'||((h==='goo.gl'||h==='www.google.com'||h==='google.com')&&/^\/maps/.test(u.pathname));
+    if(!okh)return ''; u.protocol='https:'; return u.href;
+  }catch(x){return ''}
+}
+$('waze').addEventListener('input',function(){err('waze','');$('ok-waze').hidden=true;$('ok').hidden=true});
+$('gps').onclick=function(){
+  var b=this; err('waze',''); $('ok-waze').hidden=true; $('ok').hidden=true;
+  if(!navigator.geolocation){err('waze','Este navegador no permite leer la ubicación. Pega el enlace de Waze.');return}
+  b.disabled=true; b.textContent='Buscando…';
+  function fin(){b.disabled=false;b.textContent='Usar mi ubicación'}
+  navigator.geolocation.getCurrentPosition(function(p){
+    fin(); var c=p.coords, m=Math.max(1,Math.round(c.accuracy));
+    $('waze').value='https://www.waze.com/ul?ll='+c.latitude.toFixed(6)+'%2C'+c.longitude.toFixed(6)+'&navigate=yes';
+    $('ok-waze').textContent=m>100?'Ubicación poco exacta (unos '+miles(m)+' m). Activa el GPS y toca otra vez.':'Ubicación lista (margen de unos '+m+' m).';
+    $('ok-waze').hidden=false;
+  },function(e){
+    fin(); err('waze',e.code===1?'No diste permiso de ubicación. Actívalo en el navegador o pega el enlace de Waze.':'No se pudo leer la ubicación. Activa el GPS o pega el enlace de Waze.');
+  },{enableHighAccuracy:true,timeout:15000,maximumAge:0});
+};
 function tel(){var d=$('telefono').value.replace(/\D/g,'');return d.length===12&&d.slice(0,2)==='57'?d.slice(2):d}
 $('f').addEventListener('submit',function(e){
   e.preventDefault();
@@ -193,8 +235,9 @@ $('f').addEventListener('submit',function(e){
   err('direccion',d.length<5?'Escribe la dirección de entrega.':'');
   err('telefono',t.length!==10?'Escribe un teléfono de 10 dígitos.':'');
   err('cantidad',q<1||q>99999?'Indica cuántos costales necesitas (entre 1 y 99.999).':'');
+  err('waze',$('waze').value.trim()&&!enlace()?'Ese enlace no es de Waze ni de Google Maps. Cópialo de nuevo o borra el campo.':'');
   var mal=document.querySelector('#f [aria-invalid]'); if(mal){mal.focus();return}
-  var m='Hola Oscar, quiero hacer un pedido de costales:\n\n*Nombre:* '+n+'\n*Dirección:* '+d+'\n*Teléfono:* '+t+'\n*Número de costales:* '+miles(q)+'\n*Valor:* $'+miles(q*PRECIO)+' ($'+PRECIO+' c/u)\n\nQuedo pendiente de la confirmación para la entrega a domicilio.';
+  var m='Hola Oscar, quiero hacer un pedido de costales:\n\n*Nombre:* '+n+'\n*Dirección:* '+d+(enlace()?'\n*Ubicación:* '+enlace():'')+'\n*Teléfono:* '+t+'\n*Número de costales:* '+miles(q)+'\n*Valor:* $'+miles(q*PRECIO)+' ($'+PRECIO+' c/u)\n\nQuedo pendiente de la confirmación para la entrega a domicilio.';
   var u='https://wa.me/'+WA+'?text='+encodeURIComponent(m);
   $('otra').href=u;$('ok').hidden=false;
   var w=window.open(u,'_blank'); if(w)w.opener=null; else location.href=u;
